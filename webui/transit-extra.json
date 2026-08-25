@@ -1,0 +1,367 @@
+{
+ "_readme": [
+  "Lines this build could not place. Fill in lat/lng and refresh the page (Cmd-R).",
+  "Easiest way: open Google Maps, right-click the station, click the lat/lng at the",
+  "top of the menu to copy it, then paste as  \"lat\": 13.7509, \"lng\": 100.6205",
+  "Leave null for any you skip. A line is drawn once 4+ of its stations have",
+  "coordinates, and it is drawn station-to-station in the order listed here.",
+  "Bangkok's own open data portal has this dataset and is reachable from Thailand:",
+  "https://data.bangkok.go.th/en/dataset/mrt"
+ ],
+ "lines": {
+  "OR": {
+   "name": "MRT Orange (east)",
+   "color": "#F57C00",
+   "kind": "mrt",
+   "approx": true,
+   "note": "under construction - opens ~Jan 2028",
+   "stations": [
+    {
+     "c": "OR14",
+     "n": "MRTA",
+     "t": "รฟม.",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR15",
+     "n": "Wat Phra Ram 9",
+     "t": "วัดพระราม 9",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR16",
+     "n": "Ramkhamhaeng 12",
+     "t": "รามคำแหง 12",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR17",
+     "n": "Ramkhamhaeng University",
+     "t": "ม.รามคำแหง",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR18",
+     "n": "SAT",
+     "t": "กกท.",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR19",
+     "n": "Ramkhamhaeng 40",
+     "t": "รามคำแหง 40",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR20",
+     "n": "Yaek Lam Sali",
+     "t": "แยกลำสาลี",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR21",
+     "n": "Sri Burapha",
+     "t": "ศรีบูรพา",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR22",
+     "n": "Khlong Ban Ma",
+     "t": "คลองบ้านม้า",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR23",
+     "n": "Sammakorn",
+     "t": "สัมมากร",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR24",
+     "n": "Nom Klao",
+     "t": "น้อมเกล้า",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR25",
+     "n": "Rat Phatthana",
+     "t": "ราษฎร์พัฒนา",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR26",
+     "n": "Min Phattana",
+     "t": "มีนพัฒนา",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR27",
+     "n": "Keha Ramkhamhaeng",
+     "t": "เคหะรามคำแหง",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR28",
+     "n": "Min Buri",
+     "t": "มีนบุรี",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "OR29",
+     "n": "Yaek Rom Klao",
+     "t": "แยกร่มเกล้า",
+     "lat": null,
+     "lng": null
+    }
+   ]
+  },
+  "PK": {
+   "name": "MRT Pink",
+   "color": "#E91E8C",
+   "kind": "mrt",
+   "approx": true,
+   "note": "open since Nov 2023",
+   "stations": [
+    {
+     "c": "MT01",
+     "n": "Impact Muang Thong Thani",
+     "t": "สถานีอิมแพ็ค เมืองทองธานี",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "MT02",
+     "n": "Lake Muang Thong Thani",
+     "t": "สถานีทะเลสาบเมืองทองธานี",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK01",
+     "n": "Nonthaburi Civic Center",
+     "t": "ศูนย์ราชการนนทบุรี",
+     "lat": 13.86019,
+     "lng": 100.51299
+    },
+    {
+     "c": "PK02",
+     "n": "Khae Rai",
+     "t": "แคราย",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK03",
+     "n": "Sanambin Nam",
+     "t": "สนามบินน้ำ",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK04",
+     "n": "Samakkhi",
+     "t": "สามัคคี",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK05",
+     "n": "Royal Irrigation Department",
+     "t": "กรมชลประทาน",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK06",
+     "n": "Yaek Pak Kret",
+     "t": "แยกปากเกร็ด",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK07",
+     "n": "Pak Kret Bypass",
+     "t": "เลี่ยงเมืองปากเกร็ด",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK08",
+     "n": "Chaeng Watthana-Pak Kret 28",
+     "t": "แจ้งวัฒนะ-ปากเกร็ด 28",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK09",
+     "n": "Si Rat",
+     "t": "ศรีรัช",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK10",
+     "n": "Muang Thong Thani",
+     "t": "เมืองทองธานี",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK11",
+     "n": "Chaeng Watthana 14",
+     "t": "แจ้งวัฒนะ 14",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK12",
+     "n": "Government Complex",
+     "t": "ศูนย์ราชการเฉลิมพระเกียรติ",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK13",
+     "n": "National Telecom",
+     "t": "โทรคมนาคมแห่งชาติ",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK14",
+     "n": "Lak Si",
+     "t": "หลักสี่",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK15",
+     "n": "Rajabhat Phranakhon",
+     "t": "ราชภัฏพระนคร",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK16",
+     "n": "Wat Phra Sri Mahathat",
+     "t": "วัดพระศรีมหาธาตุ",
+     "lat": 13.87554,
+     "lng": 100.59672
+    },
+    {
+     "c": "PK17",
+     "n": "Ram Inthra 3",
+     "t": "รามอินทรา 3",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK18",
+     "n": "Lat Pla Khao",
+     "t": "ลาดปลาเค้า",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK19",
+     "n": "Ram Inthra Kor Mor 4",
+     "t": "รามอินทรา กม.4",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK20",
+     "n": "Maiyalap",
+     "t": "มัยลาภ",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK21",
+     "n": "Vacharaphol",
+     "t": "วัชรพล",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK22",
+     "n": "Ram Inthra Kor Mor 6",
+     "t": "รามอินทรา กม.6",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK23",
+     "n": "Khu Bon",
+     "t": "คู้บอน",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK24",
+     "n": "Ram Inthra Kor Mor 9",
+     "t": "รามอินทรา กม.9",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK25",
+     "n": "Outer Ring Road-Ram Inthra",
+     "t": "วงแหวนรามอินทรา",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK26",
+     "n": "Nopparat",
+     "t": "นพรัตน์",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK27",
+     "n": "Bang Chan",
+     "t": "บางชัน",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK28",
+     "n": "Setthabutbamphen",
+     "t": "เศรษฐบุตรบำเพ็ญ",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK29",
+     "n": "Min Buri Market",
+     "t": "ตลาดมีนบุรี",
+     "lat": null,
+     "lng": null
+    },
+    {
+     "c": "PK30",
+     "n": "Min Buri",
+     "t": "มีนบุรี",
+     "lat": null,
+     "lng": null
+    }
+   ]
+  }
+ }
+}

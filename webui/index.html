@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Airbnb area map — Bangkok</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="dot"></span>
+    <div>
+      <b>Area map</b>
+      <small id="brandsub">loading…</small>
+    </div>
+  </div>
+
+  <div class="omni">
+    <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+    <input id="q" type="text" spellcheck="false"
+           placeholder="Paste an Airbnb link, or search a district…"
+           aria-label="Paste an Airbnb link or search">
+    <button id="qgo" class="go">Analyse</button>
+    <div id="sug" class="sug" hidden></div>
+  </div>
+
+  <div class="topright">
+    <button class="tbtn" id="helpbtn" title="How to read this">?</button>
+    <button class="tbtn" id="themebtn" title="Light / dark">◐</button>
+  </div>
+</header>
+
+<main>
+  <section class="mapwrap">
+    <canvas id="map" tabindex="0"></canvas>
+
+    <div class="ctl ctl-layers">
+      <div class="ctl-h">Colour by</div>
+      <div class="seg" id="metric" role="group" aria-label="Pin colour">
+        <button data-m="rev" class="on">Revenue</button>
+        <button data-m="adr">Nightly</button>
+        <button data-m="occ">Occupancy</button>
+        <button data-m="rpr">RevPAR</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="showpins" checked> Show listings</label>
+      <label class="chk"><input type="checkbox" id="hidedead"> Hide dormant listings</label>
+      <label class="chk"><input type="checkbox" id="showrail"> Show BTS / MRT lines</label>
+      <label class="chk"><input type="checkbox" id="showpoi"> Landmarks <span class="sub">what pulls guests</span></label>
+      <div id="poilegend" class="raillegend" hidden></div>
+      <div id="raillegend" class="raillegend" hidden></div>
+      <label class="chk"><input type="checkbox" id="showhot"> High-demand areas <span class="sub">where guests book</span></label>
+      <label class="chk sub2" id="hotmodewrap" hidden><input type="checkbox" id="hotopen"> Only where supply is thin</label>
+      <div class="cloudctl" id="cloudctl" hidden>
+        <div class="cc"><label for="cloudInt">Intensity</label>
+          <input type="range" id="cloudInt" min="0.2" max="2.6" step="0.05" value="1">
+          <b id="cloudIntV">1.0&times;</b></div>
+        <div class="cc"><label for="cloudSpread">Spread</label>
+          <input type="range" id="cloudSpread" min="0.25" max="2.2" step="0.05" value="0.85">
+          <b id="cloudSpreadV">850 m</b></div>
+        <div class="cc"><label for="cloudSoft">Softness</label>
+          <input type="range" id="cloudSoft" min="0" max="1" step="0.05" value="0.5">
+          <b id="cloudSoftV">50%</b></div>
+        <button type="button" class="ccreset" id="cloudReset">reset</button>
+      </div>
+    </div>
+
+    <div class="ctl ctl-filter">
+      <div class="ctl-h">Only count</div>
+      <div class="seg wrap" id="rooms" role="group" aria-label="Room type">
+        <button data-r="Entire home/apt">Entire home</button>
+        <button data-r="Private room">Private room</button>
+        <button data-r="Hotel room">Hotel</button>
+      </div>
+      <div class="seg wrap" id="beds" role="group" aria-label="Bedrooms">
+        <button data-b="1">≤1BR</button>
+        <button data-b="2">2BR</button>
+        <button data-b="3">3BR</button>
+        <button data-b="4">4BR+</button>
+      </div>
+      <div class="rad">
+        <label for="radius">Radius <b id="radlab">1.0 km</b></label>
+        <input type="range" id="radius" min="0.3" max="3" step="0.1" value="1">
+      </div>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <div class="attrib">© OpenStreetMap · CARTO · data: Inside Airbnb</div>
+    <div class="hint" id="hint">Click a pin for that listing — or anywhere for the area</div>
+    <div class="tip" id="maptip" hidden></div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <div class="empty" id="empty">
+      <h1>Where does short-term rental actually work?</h1>
+      <p>Click any point in Bangkok — or paste an Airbnb link — and this reads
+         every listing around it: what they charge, how full they are, how
+         crowded the block already is, and what kind of unit earns most.</p>
+      <ul class="starts" id="starts"></ul>
+      <p class="foot" id="footmeta"></p>
+    </div>
+    <div id="report" hidden></div>
+  </aside>
+</main>
+
+<div class="modal" id="help" hidden>
+  <div class="sheet">
+    <button class="x" id="helpx" aria-label="Close">×</button>
+    <h2>How to read this</h2>
+    <div id="helpbody"></div>
+  </div>
+</div>
+
+<script src="/map.js"></script>
+<script src="/points.js"></script>
+<script src="/transit.js"></script>
+<script src="/poi.js"></script>
+<script src="/hotspots.js"></script>
+<script src="/charts.js"></script>
+<script src="/app.js"></script>
+<script src="/panel.js"></script>
+<script src="/panel2.js"></script>
+</body>
+</html>
