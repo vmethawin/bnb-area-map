@@ -239,3 +239,14 @@ def serve(db, port=8777, open_browser=True, host="127.0.0.1"):
         print("\n  stopped.")
     finally:
         httpd.server_close()
+
+
+# --- Vercel entrypoint support -------------------------------------------
+# When loaded directly via pyproject.toml's [tool.vercel] entrypoint
+# (rather than through a wrapper that sets Handler.db itself), initialize
+# the index once here so the class is ready to serve as soon as it's
+# imported.
+if Handler.db is None:
+    from strtool.area_engine import AreaDB as _AreaDB
+    _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    Handler.db = _AreaDB(os.path.join(_ROOT, "bnb_index.sqlite"), blocked_share=0.15)
