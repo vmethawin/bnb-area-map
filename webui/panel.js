@@ -66,6 +66,31 @@
       html += '<div class="sec" style="padding-bottom:0;border:0">' +
         '<span class="backlink" id="backhot">\u2190 back to hotspots</span></div>';
     }
+    if (j.subject) {
+      var sb = j.subject;
+      html += '<div class="sec subject"><h3>This listing</h3>' +
+        '<a class="pitem" href="' + esc(sb.url) + '" target="_blank" rel="noopener">' +
+        (sb.pic ? '<img src="' + esc(sb.pic) + '" alt="">' : '<div></div>') +
+        '<div><div class="nm">' + esc(sb.name) + '</div>' +
+        '<div class="mt">' + esc(sb.room) + (sb.bedrooms != null ? ' · ' + sb.bedrooms + 'BR' : '') +
+        ' · ' + esc(sb.nb) + '</div></div>' +
+        '<div class="rv">' + baht(sb.revenue) + '</div></a>' +
+        '<a class="repbtn" href="/api/report?id=' + encodeURIComponent(sb.id) +
+        '" target="_blank" rel="noopener">Open the full single-listing report \u2197</a>' +
+        '<div class="pillrow">' +
+        '<span class="pill">nightly <b>' + baht(sb.adr) + '</b></span>' +
+        '<span class="pill">occupancy <b>' + pc(sb.occ) + '</b></span>' +
+        '<span class="pill">min stay <b>' + num(sb.min_nights) + 'n</b></span>' +
+        (sb.score ? '<span class="pill">rating <b>' + sb.score.toFixed(2) + '</b></span>' : '') +
+        '</div>' +
+        '<p class="note" style="margin-top:10px">Against the ' + num(sb.peers) +
+        ' working listings within ' + j.radius_km + ' km it sits at the <b>' +
+        (sb.pct_rev == null ? '—' : Math.round(sb.pct_rev * 100) + 'th') +
+        '</b> percentile on revenue, ' +
+        (sb.pct_adr == null ? '—' : Math.round(sb.pct_adr * 100) + 'th') + ' on rate and ' +
+        (sb.pct_occ == null ? '—' : Math.round(sb.pct_occ * 100) + 'th') + ' on occupancy.</p>' + photoStrip(sb) + '</div>';
+    }
+
     html += '<div class="verdict"><div class="vhead">' +
       '<div class="vscore ' + band + '">' + comp + '<small>/100</small></div>' +
       '<div><h2>' + esc(v.headline) + '</h2>' +
@@ -90,31 +115,6 @@
     }).join('') + '</div>' +
     '<p class="note" style="margin-top:10px">50 is a typical Bangkok district. ' +
     'Scores rank areas against each other on this export — they are not a forecast.</p></div>';
-
-    if (j.subject) {
-      var sb = j.subject;
-      html += '<div class="sec subject"><h3>This listing</h3>' +
-        '<a class="pitem" href="' + esc(sb.url) + '" target="_blank" rel="noopener">' +
-        (sb.pic ? '<img src="' + esc(sb.pic) + '" alt="">' : '<div></div>') +
-        '<div><div class="nm">' + esc(sb.name) + '</div>' +
-        '<div class="mt">' + esc(sb.room) + (sb.bedrooms != null ? ' · ' + sb.bedrooms + 'BR' : '') +
-        ' · ' + esc(sb.nb) + '</div></div>' +
-        '<div class="rv">' + baht(sb.revenue) + '</div></a>' +
-        '<div class="pillrow">' +
-        '<span class="pill">nightly <b>' + baht(sb.adr) + '</b></span>' +
-        '<span class="pill">occupancy <b>' + pc(sb.occ) + '</b></span>' +
-        '<span class="pill">min stay <b>' + num(sb.min_nights) + 'n</b></span>' +
-        (sb.score ? '<span class="pill">rating <b>' + sb.score.toFixed(2) + '</b></span>' : '') +
-        '</div>' +
-        '<a class="repbtn" href="/api/report?id=' + encodeURIComponent(sb.id) +
-        '" target="_blank" rel="noopener">Open the full single-listing report \u2197</a>' +
-        '<p class="note" style="margin-top:10px">Against the ' + num(sb.peers) +
-        ' working listings within ' + j.radius_km + ' km it sits at the <b>' +
-        (sb.pct_rev == null ? '—' : Math.round(sb.pct_rev * 100) + 'th') +
-        '</b> percentile on revenue, ' +
-        (sb.pct_adr == null ? '—' : Math.round(sb.pct_adr * 100) + 'th') + ' on rate and ' +
-        (sb.pct_occ == null ? '—' : Math.round(sb.pct_occ * 100) + 'th') + ' on occupancy.</p>' + photoStrip(sb) + '</div>';
-    }
 
     var fwdNote = '';
     if (a.occ && a.fwd_occ_90 != null) {
