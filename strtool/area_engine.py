@@ -1372,6 +1372,27 @@ class AreaDB(object):
         text = (text or "").strip()
         if not text:
             return None
+
+        # "13.772836, 100.560277" - a plain coordinate, however it was copied
+        # (comma, or just a space). Checked before the bare-id branch; an id is
+        # a single run of digits, so the two cannot collide.
+        m = re.match(r"^(-?\d{1,3}(?:\.\d+)?)\s*(?:,|\s)\s*(-?\d{1,3}(?:\.\d+)?)$",
+                     text)
+        if m:
+            lat, lng = float(m.group(1)), float(m.group(2))
+            if not (-90.0 <= lat <= 90.0 and -180.0 <= lng <= 180.0):
+                return {"kind": "missing", "id": text,
+                        "message": "%s is not a valid latitude/longitude." % text}
+            s_la, s_lo, n_la, n_lo = self.city_bbox()
+            pad = 0.25                      # ~25 km of slack around the export
+            if not (s_la - pad <= lat <= n_la + pad
+                    and s_lo - pad <= lng <= n_lo + pad):
+                return {"kind": "missing", "id": text,
+                        "message": "%.6f, %.6f is outside the Bangkok export, so "
+                                   "there is nothing to measure there." % (lat, lng)}
+            return {"kind": "point", "lat": lat, "lng": lng,
+                    "name": "%.6f, %.6f" % (lat, lng)}
+
         m = re.search(r"/rooms/(?:plus/|luxury/)?(\d{6,25})", text)
         if not m:
             m = re.match(r"^(\d{6,25})$", text)

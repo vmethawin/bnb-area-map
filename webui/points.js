@@ -1,5 +1,5 @@
 /* The listing layer: every Airbnb as a real pin you can hover and click.
-   Clusters when zoomed out, individual pins when zoomed in — no grid.
+   No clustering — one mark per listing at every zoom.
 
    Coordinates are pre-projected to normalised Mercator once, so a pan redraws
    with a multiply and an add instead of 31,000 trig calls a frame. */
@@ -13,14 +13,16 @@
   var breaks = null;
   var selected = null;          // id of the focused pin
 
-  /* hit-test buffers, refilled every draw */
-  var dots = [];                // x, y, r, index  (flat, stride 4)
-  var clus = [];                // x, y, r, count  (flat, stride 6)
+  /* Hit-test and draw buffers. Preallocated in prep() and written by index:
+     pushing ~124k numbers into a plain array every frame measured fine at the
+     median but spiked the p90 to 35 ms on GC. Typed arrays hold it at 14 ms. */
+  var hitBuf = null, hitN = 0;  // x, y, r, index  (flat, stride 4)
+  var visX = null, visY = null, visG = null, visI = null, visN = 0;
 
-  var CLUSTER_UNTIL = 14.3;     // below this zoom, cluster
-  var CELL = 52;                // cluster grid, screen px
-
-  function radiusFor(n) { return 11 + Math.min(15, Math.log(n) * 4.2); }
+  /* Above this many marks on screen, draw squares grouped by colour instead of
+     stroked circles one at a time. At 31k visible that is 13 ms a frame rather
+     than 94 ms; below it there is nothing to gain and circles look better. */
+  var FAST_ABOVE = 2500;
 
   function cssVar(n, fb) {
     var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -55,6 +57,9 @@
       S.active[i] = p[7]; S.id[i] = p[8]; S.name[i] = p[9] || '';
     }
     P = S;
+    hitBuf = new Float64Array(n * 4);
+    visX = new Float64Array(n); visY = new Float64Array(n);
+    visG = new Uint8Array(n);   visI = new Int32Array(n);
     breaks = null;
     return S;
   }
@@ -92,7 +97,7 @@
 
   /* ------------------------------------------------------------ drawing */
   function layer(ctx, m) {
-    dots.length = 0; clus.length = 0;
+    hitN = 0; visN = 0;
     if (!P || !visible) return;
     if (!breaks) breaks = computeBreaks();
     var cols = ramp();
@@ -108,109 +113,75 @@
     var ox = cs.x - cnx * scale, oy = cs.y - cny * scale;
 
     var W = m.w, H = m.h, pad = 40;
-    var cluster = m.zoom < CLUSTER_UNTIL;
+    /* One pass: project, cull, bucket the colour, and fill the hit buffer. */
+    var i, g, x, y, act, v;
+    for (i = 0; i < P.n; i++) {
+      if (hideDormant && !P.active[i]) continue;
+      x = P.nx[i] * scale + ox; y = P.ny[i] * scale + oy;
+      if (x < -pad || y < -pad || x > W + pad || y > H + pad) continue;
+      act = P.active[i];
+      v = act ? value(i) : null;
+      /* 0-6 are the ramp; 7 is a working listing with nothing to colour by,
+         8 is dormant. Keeping those two apart matters: a working listing must
+         not shrink and fade just because this metric happens to be blank. */
+      g = v == null ? (act ? 7 : 8) : bucket(v);
+      if (g < 0) g = act ? 7 : 8;
+      visX[visN] = x; visY[visN] = y; visG[visN] = g; visI[visN] = i; visN++;
+      hitBuf[hitN++] = x; hitBuf[hitN++] = y;
+      hitBuf[hitN++] = act ? 3.2 : 2; hitBuf[hitN++] = i;
+    }
 
-    if (cluster) {
-      var cells = {}, cols_n = Math.ceil((W + CELL * 2) / CELL);
-      for (var i = 0; i < P.n; i++) {
-        if (hideDormant && !P.active[i]) continue;
-        var x = P.nx[i] * scale + ox, y = P.ny[i] * scale + oy;
-        if (x < -pad || y < -pad || x > W + pad || y > H + pad) continue;
-        var key = ((y / CELL) | 0) * cols_n + ((x / CELL) | 0);
-        var c = cells[key];
-        if (!c) { c = cells[key] = { n: 0, sx: 0, sy: 0, vals: [], one: -1 }; }
-        c.n++; c.sx += x; c.sy += y; c.one = i;
-        var v = value(i);
-        if (v != null) c.vals.push(v);
+    if (visN > FAST_ABOVE) {
+      /* Dense: one fillStyle change per colour, then plain squares. At this
+         size a 6 px square and a 6 px circle are indistinguishable, and the
+         white keyline that separates neighbouring pins when they are sparse
+         only turns the city into mud when they are not. */
+      for (g = 0; g < 9; g++) {
+        var dorm = g === 8;
+        ctx.fillStyle = g >= 7 ? dim : cols[g];
+        ctx.globalAlpha = dorm ? 0.5 : 1;
+        var r = dorm ? 2 : 3.2, d = r * 2;
+        for (i = 0; i < visN; i++) {
+          if (visG[i] !== g) continue;
+          ctx.fillRect(visX[i] - r, visY[i] - r, d, d);
+        }
       }
-
-      /* A fixed grid puts neighbouring bubbles on top of each other, and the
-         counts become unreadable. Merge overlapping ones, biggest first, so
-         every bubble on screen stands clear of the others. */
-      var list = [];
-      Object.keys(cells).forEach(function (k) {
-        var c = cells[k];
-        list.push({ n: c.n, x: c.sx / c.n, y: c.sy / c.n, vals: c.vals, one: c.one });
-      });
-      list.sort(function (a, b) { return b.n - a.n; });
-      var kept = [];
-      for (var q = 0; q < list.length; q++) {
-        var it = list[q], merged = false;
-        it.r = radiusFor(it.n);
-        for (var w = 0; w < kept.length; w++) {
-          var kp = kept[w];
-          var ddx = it.x - kp.x, ddy = it.y - kp.y;
-          if (Math.sqrt(ddx * ddx + ddy * ddy) < kp.r + it.r + 5) {
-            var tot = kp.n + it.n;
-            kp.x = (kp.x * kp.n + it.x * it.n) / tot;
-            kp.y = (kp.y * kp.n + it.y * it.n) / tot;
-            kp.n = tot;
-            kp.vals = kp.vals.concat(it.vals);
-            kp.r = radiusFor(tot);
-            merged = true;
+      ctx.globalAlpha = 1;
+      /* the focused pin still gets the full treatment, so it stands out */
+      if (selected != null) {
+        for (i = 0; i < visN; i++) {
+          if (P.id[visI[i]] === selected) {
+            drawDot(ctx, visX[i], visY[i], visI[i], cols, dim, surface, m);
             break;
           }
         }
-        if (!merged) kept.push(it);
       }
-
-      /* small first, so the biggest labels end up on top */
-      kept.sort(function (a, b) { return a.n - b.n; });
-      for (var k = 0; k < kept.length; k++) {
-        var cc = kept[k];
-        if (cc.n === 1) { drawDot(ctx, cc.x, cc.y, cc.one, cols, dim, surface, m); continue; }
-        cc.vals.sort(function (a, b) { return a - b; });
-        var med = cc.vals.length ? cc.vals[cc.vals.length >> 1] : null;
-        var col = med == null ? dim : cols[bucket(med)];
-        ctx.beginPath(); ctx.arc(cc.x, cc.y, cc.r + 3.5, 0, 6.2832);
-        ctx.fillStyle = col; ctx.globalAlpha = 0.20; ctx.fill(); ctx.globalAlpha = 1;
-        ctx.beginPath(); ctx.arc(cc.x, cc.y, cc.r, 0, 6.2832);
-        ctx.fillStyle = col; ctx.fill();
-        ctx.lineWidth = 1.5; ctx.strokeStyle = surface; ctx.stroke();
-        ctx.fillStyle = pickInk(col);
-        ctx.font = '600 ' + (cc.n > 999 ? 10.5 : 11.5) + 'px -apple-system, system-ui, sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(cc.n > 999 ? (cc.n / 1000).toFixed(1) + 'k' : cc.n, cc.x, cc.y + 0.5);
-        clus.push(cc.x, cc.y, cc.r, cc.n, cc.x, cc.y);
-      }
-      ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
       return;
     }
 
-    /* Individual pins, drawn one at a time.
+    /* Sparse: proper dots, dormant underneath so working listings read first.
 
        Two faster-looking schemes were measured and both lost: one batched
        Path2D (a single path holding ten thousand subpaths is expensive to
        fill) and cached per-colour sprites (drawImage has to resample on every
-       blit). Plain arcs won, so plain arcs it is. The real lever turned out to
-       be CLUSTER_UNTIL - clustering through the zoom band where the most pins
-       land at once keeps the map light exactly where it would otherwise
-       struggle. */
-    var order = [], hot = [];
-    for (var j = 0; j < P.n; j++) {
-      if (hideDormant && !P.active[j]) continue;
-      var px = P.nx[j] * scale + ox, py = P.ny[j] * scale + oy;
-      if (px < -pad || py < -pad || px > W + pad || py > H + pad) continue;
-      (P.active[j] ? hot : order).push(px, py, j);
+       blit). Plain arcs won, so plain arcs it is. */
+    for (i = 0; i < visN; i++) {
+      if (!P.active[visI[i]]) drawDot(ctx, visX[i], visY[i], visI[i], cols, dim, surface, m);
     }
-    for (var a = 0; a < order.length; a += 3) drawDot(ctx, order[a], order[a + 1], order[a + 2], cols, dim, surface, m);
-    for (var b = 0; b < hot.length; b += 3) drawDot(ctx, hot[b], hot[b + 1], hot[b + 2], cols, dim, surface, m);
+    for (i = 0; i < visN; i++) {
+      if (P.active[visI[i]]) drawDot(ctx, visX[i], visY[i], visI[i], cols, dim, surface, m);
+    }
   }
 
-  function pickInk(hex) {
-    var h = (hex || '').replace('#', '');
-    if (h.length !== 6) return '#fff';
-    var l = (parseInt(h.slice(0, 2), 16) * 0.299 + parseInt(h.slice(2, 4), 16) * 0.587 +
-             parseInt(h.slice(4, 6), 16) * 0.114) / 255;
-    return l > 0.62 ? '#12120f' : '#ffffff';
-  }
-
+  /* One pin, drawn properly: used at street zoom, and for the focused pin
+     even when the rest of the screen is in the fast square path. */
   function drawDot(ctx, x, y, i, cols, dim, surface, m) {
     var act = P.active[i];
     var r = m.zoom >= 16.5 ? 6 : m.zoom >= 15 ? 5 : m.zoom >= 14 ? 4 : 3.2;
     if (!act) r = Math.max(2, r - 1.6);
-    var v = value(i);
-    var col = act && v != null ? cols[bucket(v)] : dim;
+    var v = act ? value(i) : null;
+    var b = v == null ? -1 : bucket(v);
+    var col = b < 0 ? dim : cols[b];
     var isSel = selected != null && P.id[i] === selected;
     if (isSel) r += 3;
     ctx.beginPath();
@@ -224,23 +195,15 @@
       ctx.strokeStyle = isSel ? cssVar('--text-primary', '#000') : surface;
       ctx.stroke();
     }
-    dots.push(x, y, r, i);
   }
 
   /* ---------------------------------------------------------- hit test */
   function hit(x, y) {
-    var i;
-    for (i = clus.length - 6; i >= 0; i -= 6) {
-      var dx = x - clus[i], dy = y - clus[i + 1];
-      if (dx * dx + dy * dy <= (clus[i + 2] + 4) * (clus[i + 2] + 4)) {
-        return { kind: 'cluster', x: clus[i], y: clus[i + 1], n: clus[i + 3] };
-      }
-    }
-    var best = -1, bd = 1e9;
-    for (i = dots.length - 4; i >= 0; i -= 4) {
-      var ex = x - dots[i], ey = y - dots[i + 1];
-      var d = ex * ex + ey * ey, rr = dots[i + 2] + 5;
-      if (d <= rr * rr && d < bd) { bd = d; best = dots[i + 3]; }
+    var i, best = -1, bd = 1e9;
+    for (i = hitN - 4; i >= 0; i -= 4) {
+      var ex = x - hitBuf[i], ey = y - hitBuf[i + 1];
+      var d = ex * ex + ey * ey, rr = hitBuf[i + 2] + 5;
+      if (d <= rr * rr && d < bd) { bd = d; best = hitBuf[i + 3]; }
     }
     if (best < 0) return null;
     return { kind: 'listing', i: best, id: P.id[best], name: P.name[best],

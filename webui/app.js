@@ -201,11 +201,6 @@
     var rail = Transit.isOn() && Transit.hit(p.x, p.y);
     if (rail) { map.flyTo(rail.lat, rail.lng, Math.max(map.zoom, 15), 300); return; }
     var h = Points.hit(p.x, p.y);
-    if (h && h.kind === 'cluster') {
-      var g = map.toLatLng(h.x, h.y);
-      map.flyTo(g.lat, g.lng, Math.min(map.maxZoom, map.zoom + 2.2), 340);
-      return;
-    }
     if (h && h.kind === 'listing') {
       map.flyTo(h.lat, h.lng, Math.max(map.zoom, 15), 300);
       analyse(h.lat, h.lng, h.id);
@@ -268,10 +263,7 @@
     var h = Points.hit(p.x, p.y);
     if (!h) { tip.hidden = true; cvs.style.cursor = 'crosshair'; return; }
     cvs.style.cursor = 'pointer';
-    if (h.kind === 'cluster') {
-      tip.innerHTML = '<b>' + num(h.n) + ' listings</b><br>' +
-        '<span class="k">click to zoom in</span>';
-    } else if (!h.active) {
+    if (!h.active) {
       tip.innerHTML = '<b>' + esc(h.name || 'Listing') + '</b><br>' +
         '<span class="k">' + esc(h.room) + ' \u00b7 dormant, no booking in 12 months</span>';
     } else {
@@ -300,6 +292,11 @@
           hide();
           map.flyTo(j.lat, j.lng, 15.2);
           analyse(j.lat, j.lng, j.id);
+        } else if (j.kind === 'point') {
+          /* a pasted coordinate - drop the pin and read the area around it */
+          hide();
+          map.flyTo(j.lat, j.lng, 15.2);
+          analyse(j.lat, j.lng, null);
         } else if (j.kind === 'missing') {
           sug.innerHTML = '<div class="warn"><b>Not in this dataset</b><span>' +
             esc(j.message) + '</span></div>';
