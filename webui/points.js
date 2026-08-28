@@ -13,6 +13,11 @@
   var breaks = null;
   var selected = null;          // id of the focused pin
 
+  /* Map-view filters. These hide pins and nothing else — every number in the
+     panel still counts the listings they hide, because a badly-rated or
+     cheap competitor next door still occupies the market. 0 means "off". */
+  var minRating = 0, priceMin = 0, priceMax = 0;
+
   /* Hit-test and draw buffers. Preallocated in prep() and written by index:
      pushing ~124k numbers into a plain array every frame measured fine at the
      median but spiked the p90 to 35 ms on GC. Typed arrays hold it at 14 ms. */
@@ -41,6 +46,7 @@
       nx: new Float64Array(n), ny: new Float64Array(n),
       adr: new Float32Array(n), occ: new Float32Array(n), rev: new Float32Array(n),
       active: new Uint8Array(n), room: new Uint8Array(n), bed: new Int8Array(n),
+      rating: new Float32Array(n),
       id: new Array(n), name: new Array(n),
       rooms: payload.rooms || []
     };
@@ -55,6 +61,7 @@
       S.room[i] = p[2]; S.bed[i] = p[3];
       S.adr[i] = p[4]; S.occ[i] = p[5]; S.rev[i] = p[6];
       S.active[i] = p[7]; S.id[i] = p[8]; S.name[i] = p[9] || '';
+      S.rating[i] = p[10] || 0;
     }
     P = S;
     hitBuf = new Float64Array(n * 4);
@@ -96,6 +103,16 @@
   }
 
   /* ------------------------------------------------------------ drawing */
+  /* true when a listing is hidden by the map-view filters. An unrated or
+     unpriced listing cannot satisfy a bar it has no number for, so it drops
+     out as soon as that bar is raised above zero. */
+  function filtered(i) {
+    if (minRating > 0 && !(P.rating[i] >= minRating)) return true;
+    if (priceMin > 0 && !(P.adr[i] >= priceMin)) return true;
+    if (priceMax > 0 && !(P.adr[i] > 0 && P.adr[i] <= priceMax)) return true;
+    return false;
+  }
+
   function layer(ctx, m) {
     hitN = 0; visN = 0;
     if (!P || !visible) return;
@@ -117,6 +134,7 @@
     var i, g, x, y, act, v;
     for (i = 0; i < P.n; i++) {
       if (hideDormant && !P.active[i]) continue;
+      if (filtered(i)) continue;
       x = P.nx[i] * scale + ox; y = P.ny[i] * scale + oy;
       if (x < -pad || y < -pad || x > W + pad || y > H + pad) continue;
       act = P.active[i];
@@ -230,6 +248,25 @@
     prep: prep, layer: layer, hit: hit, legendHTML: legendHTML,
     setMetric: function (m) { metric = m; breaks = null; },
     setHideDormant: function (b) { hideDormant = !!b; },
+    setMinRating: function (v) { minRating = +v || 0; },
+    setPriceRange: function (lo, hi) { priceMin = +lo || 0; priceMax = +hi || 0; },
+    /* how many listings the map-view filters are currently hiding, so the UI
+       can say so out loud rather than leaving a mysteriously emptier map */
+    hiddenByFilter: function () {
+      if (!P || (!minRating && !priceMin && !priceMax)) return 0;
+      var k = 0;
+      for (var i = 0; i < P.n; i++) {
+        if (hideDormant && !P.active[i]) continue;
+        if (filtered(i)) k++;
+      }
+      return k;
+    },
+    eligible: function () {
+      if (!P) return 0;
+      var k = 0;
+      for (var i = 0; i < P.n; i++) if (!(hideDormant && !P.active[i])) k++;
+      return k;
+    },
     setVisible: function (b) { visible = !!b; },
     isVisible: function () { return visible; },
     select: function (id) { selected = id; },

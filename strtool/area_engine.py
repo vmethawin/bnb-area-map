@@ -1143,9 +1143,12 @@ class AreaDB(object):
                 x.active,
                 str(x.id),
                 (x.name or "")[:64],
+                # 0 means never reviewed. Every listing that booked in the last
+                # 12 months has a score, so 0 only ever marks dormant stock.
+                round(x.score, 2) if x.score else 0,
             ])
         return {"fields": ["lat", "lng", "room", "bedrooms", "adr", "occ",
-                           "revenue", "active", "id", "name"],
+                           "revenue", "active", "id", "name", "rating"],
                 "rooms": ROOM_TYPES, "points": out}
 
     def room_types(self):

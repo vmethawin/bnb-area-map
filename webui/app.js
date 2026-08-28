@@ -396,8 +396,35 @@
     $('#hidedead').addEventListener('change', function () {
       S.hideDead = this.checked;
       Points.setHideDormant(S.hideDead);
+      mapFilterNote();
       map.invalidate();
     });
+
+    /* Map-view filters: pins only. No server round trip and no effect on the
+       panel, because rating and price are already in the browser and the
+       analysis is supposed to keep counting the listings these hide. */
+    function mapFilterNote() {
+      var el = $('#mfn'), hidden = Points.hiddenByFilter();
+      if (!hidden) { el.hidden = true; return; }
+      el.hidden = false;
+      el.textContent = num(hidden) + ' of ' + num(Points.eligible()) +
+        ' pins hidden \u00b7 the panel still counts them';
+    }
+    $('#minrate').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      Array.prototype.forEach.call(this.children, function (c) { c.classList.remove('on'); });
+      b.classList.add('on');
+      Points.setMinRating(b.dataset.v);
+      mapFilterNote();
+      map.invalidate();
+    });
+    function priceChanged() {
+      Points.setPriceRange($('#pmin').value, $('#pmax').value);
+      mapFilterNote();
+      map.invalidate();
+    }
+    $('#pmin').addEventListener('input', priceChanged);
+    $('#pmax').addEventListener('input', priceChanged);
     var rad = $('#radius');
     rad.addEventListener('input', function () {
       S.radius = +this.value;

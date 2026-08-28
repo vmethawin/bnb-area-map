@@ -366,3 +366,17 @@ table.t td b { font-weight: 650; }
 .sheet .x { position: absolute; top: 12px; right: 14px; background: none; border: 0;
             font-size: 24px; line-height: 1; color: var(--text-muted); }
 .spin { padding: 40px 20px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+/* Map-view filters. Deliberately in the display panel, not "Only count":
+   these hide pins and leave every computed number alone. */
+.mapfilt { margin: 8px 0 2px; padding: 8px 0 2px; border-top: 1px solid var(--line, #e5e5e5); }
+.mf-h { font-size: 11px; font-weight: 600; margin-bottom: 6px; }
+.mf-h .sub { display: block; font-weight: 400; font-size: 10px; color: var(--text-muted); }
+.mf-row { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.mf-row > label { font-size: 11px; color: var(--text-muted); min-width: 52px; }
+.mf-row input[type=number] { width: 60px; padding: 3px 5px; font-size: 11px; border-radius: 5px;
+  border: 1px solid var(--line, #ddd); background: var(--surface-1); color: var(--text-primary);
+  font-variant-numeric: tabular-nums; }
+.mf-row .dash { color: var(--text-muted); font-size: 11px; }
+.seg.tiny button { padding: 3px 7px; font-size: 10.5px; }
+.mf-n { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
